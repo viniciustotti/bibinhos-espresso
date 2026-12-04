@@ -14,11 +14,13 @@ const geistMono = localFont({
   weight: '100 900',
 });
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
 export const metadata: Metadata = {
   title: "Bibinho's Espresso",
   description:
     'Guia diário de espresso e calibragem para Breville Bambino e Eureka Mignon Zero 55S',
-  manifest: '/manifest.json',
+  manifest: `${basePath}/manifest.json`,
   appleWebApp: {
     capable: true,
     title: "Bibinho's",
@@ -26,11 +28,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: `${basePath}/favicon-32.png`, sizes: '32x32', type: 'image/png' },
+      { url: `${basePath}/icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
     ],
-    apple: '/apple-icon.png',
-    shortcut: '/favicon-32.png',
+    apple: `${basePath}/apple-icon.png`,
+    shortcut: `${basePath}/favicon-32.png`,
   },
 };
 

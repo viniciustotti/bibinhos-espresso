@@ -15,9 +15,10 @@ export function usePwaInstall() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Registra o Service Worker para suporte 100% offline
+    // Registra o Service Worker para suporte 100% offline (funciona na raiz ou em subpath do Pages)
     if ('serviceWorker' in navigator && process.env.NODE_ENV !== 'test') {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+      navigator.serviceWorker.register(`${basePath}/sw.js`).catch(() => {
         // Falha silenciosa em ambientes que bloqueiam SW (ex: aba privada)
       });
     }

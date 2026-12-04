@@ -26,4 +26,10 @@ npm run typecheck  # TypeScript
 npm run test       # Jest
 npm run test:e2e   # Playwright
 npm run build      # Build de produção (Vercel)
+npm run build:pages # Export estático com basePath /bibinhos-espresso para GitHub Pages
 ```
+
+## Publicação (GitHub Pages)
+
+- URL: `https://viniciustotti.github.io/bibinhos-espresso/`
+- Publicado a partir da branch `gh-pages` (build estático gerado por `npm run build:pages` + `.nojekyll`).

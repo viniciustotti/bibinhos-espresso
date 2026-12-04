@@ -6,6 +6,9 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
+const isStaticExport = process.env.NEXT_STATIC_EXPORT === 'true';
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   allowedDevOrigins: ['localhost', '127.0.0.1'],
@@ -13,18 +16,27 @@ const nextConfig = {
   devIndicators: false,
   // Allow running a second Next dev instance for Playwright without .next lock conflicts.
   distDir: process.env.NEXT_DIST_DIR || '.next',
-  async headers() {
-    return [
-      { source: '/(.*)', headers: securityHeaders },
-      {
-        source: '/sw.js',
-        headers: [
-          ...securityHeaders,
-          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
-        ],
-      },
-    ];
-  },
+  ...(basePath ? { basePath } : {}),
+  ...(isStaticExport
+    ? {
+        output: 'export',
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {
+        async headers() {
+          return [
+            { source: '/(.*)', headers: securityHeaders },
+            {
+              source: '/sw.js',
+              headers: [
+                ...securityHeaders,
+                { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+              ],
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

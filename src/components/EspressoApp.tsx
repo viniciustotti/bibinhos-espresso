@@ -20,6 +20,8 @@ import DialInTab from './DialInTab';
 import PrepareTab from './PrepareTab';
 import SetupTab from './SetupTab';
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
 function makeId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return `${prefix}-${crypto.randomUUID()}`;
@@ -180,7 +182,7 @@ export default function EspressoApp() {
           <div className="flex items-center gap-2.5 min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/icons/icon-192.png"
+              src={`${BASE_PATH}/icons/icon-192.png`}
               alt="Logo Bibinho's Espresso"
               width={36}
               height={36}
