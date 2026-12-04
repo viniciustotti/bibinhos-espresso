@@ -1,0 +1,45 @@
+#!/bin/sh
+# Runs the CI gate locally before every push: GitHub Actions has no credit, so this is the gate.
+# Enabled by `npm install` (the `prepare` script sets core.hooksPath to .githooks).
+# Skip once with `git push --no-verify`.
+
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+# What is pushed must be what is tested. Tests run on the working tree, so refuse when it differs
+# from HEAD or when a pushed ref is not HEAD. Deleting a remote branch tests nothing.
+zero=0000000000000000000000000000000000000000
+head=$(git rev-parse HEAD)
+needs_check=false
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue
+    needs_check=true
+    if [ "$local_sha" != "$head" ]; then
+        echo "pre-push: $local_ref is not the checked-out commit, so its tests can't be run here." >&2
+        echo "          Check it out and push from there, or use --no-verify." >&2
+        exit 1
+    fi
+done
+[ "$needs_check" = true ] || exit 0
+
+if [ -n "$(git status --porcelain)" ]; then
+    echo "pre-push: the working tree has changes that are not in the pushed commit:" >&2
+    git status --short >&2
+    echo "          Commit or stash them first, or use --no-verify." >&2
+    exit 1
+fi
+
+# Git clients don't load the shell profile, so pick up the Node that .nvmrc declares if nvm exists.
+if [ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]; then
+    . "${NVM_DIR:-$HOME/.nvm}/nvm.sh" >/dev/null 2>&1
+    nvm use >/dev/null 2>&1 || true
+fi
+
+echo "pre-push: lint, typecheck, unit tests, build, E2E (Node $(node -v))"
+start=$(date +%s)
+npm run lint
+npm run typecheck
+npm run test -- --silent
+npm run build
+npm run test:e2e
+echo "pre-push: all green in $(( $(date +%s) - start ))s"
